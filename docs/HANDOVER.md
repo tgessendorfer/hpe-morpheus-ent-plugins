@@ -23,7 +23,8 @@ Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koo
   and no URL variant (`/operations/reports/results/<id>`, `?type=…`, `/reports/<id>`, …) opens it; all give
   404 or fall back to the list. Consequence: the plugin's report template is never rendered in this build,
   so the 1.2.2 CSS cannot be checked on screen. `GET /api/reports/download/<id>.csv` and `.json` work;
-  `.xlsx`, `.pdf`, `.html` answer 200 with 0 bytes. Candidate HPE bug report, owner decides.
+  `.xlsx`, `.pdf`, `.html` answer 200 with 0 bytes. Drafted as
+  `docs/hpe/hpe-bug-report-report-result-page.md` (not sent, the owner sends it).
 - **Open:** owner decision on the `Handover_Thomas` folder path for the screenshots. Screenshot of the results
   list with the new row: `.claude/screenshots/2026-12-03-socket-report-results-list.png`.
 - **Not verified:** Socket report page rendering in the UI (the result detail page does not open in
