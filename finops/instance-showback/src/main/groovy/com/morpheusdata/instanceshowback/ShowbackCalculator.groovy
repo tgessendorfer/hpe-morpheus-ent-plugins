@@ -201,6 +201,27 @@ class ShowbackCalculator {
 	}
 
 	/**
+	 * The four parts of the split as segments of one bar, each with its width in percent of the
+	 * four parts. The parts are taken as they are shown (see {@link #otherPart}), so the widths add
+	 * up to 100 percent whenever any part is above zero. An empty list when all four are zero.
+	 */
+	static List<Map> splitSegments(def compute, def storage, def license, def other) {
+		BigDecimal c = num(compute), s = num(storage), l = num(license), o = num(other)
+		BigDecimal sum = c + s + l + o
+		if (sum <= 0G) return []
+		Closure<BigDecimal> pct = { BigDecimal v -> (v * 100G / sum).setScale(2, RoundingMode.HALF_UP) }
+		List<Map> segs = [[key: 'compute', pct: pct(c)],
+		                 [key: 'storage', pct: pct(s)],
+		                 [key: 'licenses', pct: pct(l)],
+		                 [key: 'other', pct: pct(o)]]
+		// Rounding leaves up to two hundredths; put them on the largest part so the bar fills exactly.
+		BigDecimal diff = 100.00G - segs.sum { it.pct as BigDecimal }
+		Map biggest = segs.max { it.pct as BigDecimal }
+		biggest.pct = ((biggest.pct as BigDecimal) + diff).setScale(2, RoundingMode.HALF_UP)
+		segs.collect { [key: it.key, pct: (it.pct as BigDecimal).toPlainString()] }
+	}
+
+	/**
 	 * Builds the template model.
 	 *
 	 * @param rows     invoice sums per period and currency (keys period, currency, price,
@@ -217,13 +238,17 @@ class ShowbackCalculator {
 		List<String> currencies = grouped.collect { it.currency as String }.unique().sort()
 		List<Map> curRows = grouped.findAll { it.period == currentPeriod }
 		List<Map> current = curRows.collect { Map r ->
+			BigDecimal other = otherPart(r.running, r.compute, r.storage, r.license)
+			List<Map> segments = splitSegments(r.compute, r.storage, r.license, other)
 			[currency    : r.currency,
 			 runningText : money(r.running, locale),
 			 forecastText: money(r.price, locale),
 			 computeText : money(r.compute, locale),
 			 storageText : money(r.storage, locale),
 			 licenseText : money(r.license, locale),
-			 otherText   : money(otherPart(r.running, r.compute, r.storage, r.license), locale)]
+			 otherText   : money(other, locale),
+			 segments    : segments,
+			 hasSegments : !segments.isEmpty()]
 		}
 		Map<String, BigDecimal> maxBy = maxByCurrency(grouped)
 		List<Map> history = periods.collect { String p ->

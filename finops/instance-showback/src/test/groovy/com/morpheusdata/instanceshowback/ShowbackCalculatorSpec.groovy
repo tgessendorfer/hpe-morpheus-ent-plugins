@@ -188,6 +188,32 @@ class ShowbackCalculatorSpec extends Specification {
 		'12.5'    | null      | 'n/a'    | 2G       || 10.50G  | 'missing and non-numeric parts count as 0'
 	}
 
+	def "the split bar takes the four parts as shown and fills exactly 100 percent"() {
+		given:
+		List<Map> rows = [[period: '202610', currency: 'EUR', price: 200G, running: 166.33G,
+		                   compute: 128G, storage: 0.83G, license: 0G, plan: 'P', updated: null]]
+
+		when:
+		Map m = ShowbackCalculator.buildModel(rows, ['202610'], null, Locale.ENGLISH, cal(2026, 10, 15))
+		List<Map> seg = m.current[0].segments
+
+		then:
+		m.current[0].hasSegments
+		seg*.key == ['compute', 'storage', 'licenses', 'other']
+		seg.collect { it.pct as BigDecimal }.sum() == 100.00G
+		(seg.find { it.key == 'compute' }.pct as BigDecimal) > 70G
+		(seg.find { it.key == 'other' }.pct as BigDecimal) > 20G
+	}
+
+	def "the split bar is absent when all four parts are zero"() {
+		given:
+		List<Map> rows = [[period: '202610', currency: 'EUR', price: 0G, running: 0G,
+		                   compute: 0G, storage: 0G, license: 0G, plan: '-', updated: null]]
+
+		expect:
+		!ShowbackCalculator.buildModel(rows, ['202610'], null, Locale.ENGLISH, cal(2026, 10, 15)).current[0].hasSegments
+	}
+
 	def "a flat price that is not split shows month to date as other, the three parts as 0.00"() {
 		given:
 		List<Map> rows = [[period: '202610', currency: 'EUR', price: 92.10G, running: 38.43G, compute: 0G, storage: 0G, license: 0G, plan: 'Small']]

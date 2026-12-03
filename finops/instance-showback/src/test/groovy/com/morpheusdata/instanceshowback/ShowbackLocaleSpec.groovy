@@ -83,10 +83,10 @@ class ShowbackLocaleSpec extends Specification {
 
 		where:
 		tag     || expected
-		'fr-FR' || 'History'
-		'es'    || 'History'
-		'de-AT' || 'Verlauf'
-		'en-GB' || 'History'
+		'fr-FR' || 'History, last 4 months'
+		'es'    || 'History, last 4 months'
+		'de-AT' || 'Verlauf der letzten 4 Monate'
+		'en-GB' || 'History, last 4 months'
 	}
 
 	def "both languages have every message, keyed without the provider prefix"() {
@@ -95,7 +95,7 @@ class ShowbackLocaleSpec extends Specification {
 		Map<String, String> de = ShowbackLocale.messages(Locale.GERMAN)
 
 		expect:
-		en.size() == 23
+		en.size() == 28
 		en.keySet() == de.keySet()
 		en.keySet().every { !it.contains('.') }
 		ShowbackLocale.text('noSuchKey', 'default text', Locale.GERMAN) == 'default text'
@@ -300,8 +300,8 @@ class ShowbackLocaleSpec extends Specification {
 
 		where:
 		setting || header                                                                                     | row
-		'en-US' || '<th>Compute (CPU + RAM)</th><th>Storage</th><th>Licenses</th><th>Other</th>'             | '<td>EUR</td><td>0.00</td><td>0.00</td><td>0.00</td><td>38.43</td>'
-		'de'    || '<th>Compute (CPU + RAM)</th><th>Speicher</th><th>Lizenzen</th><th>Sonstiges</th>'         | '<td>EUR</td><td>0,00</td><td>0,00</td><td>0,00</td><td>38,43</td>'
+		'en-US' || '<th>Currency</th><th class="finops-num">Compute (CPU + RAM)</th><th class="finops-num">Storage</th><th class="finops-num">Licenses</th><th class="finops-num">Other</th>' | '<td>EUR</td><td class="finops-num">0.00</td><td class="finops-num">0.00</td><td class="finops-num">0.00</td><td class="finops-num">38.43</td>'
+		'de'    || '<th>Währung</th><th class="finops-num">Compute (CPU + RAM)</th><th class="finops-num">Speicher</th><th class="finops-num">Lizenzen</th><th class="finops-num">Sonstiges</th>' | '<td>EUR</td><td class="finops-num">0,00</td><td class="finops-num">0,00</td><td class="finops-num">0,00</td><td class="finops-num">38,43</td>'
 	}
 
 	/**

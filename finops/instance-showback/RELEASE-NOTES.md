@@ -6,6 +6,34 @@ shaded `-all.jar` is attached.
 
 ---
 
+## 1.3.2
+
+**The Costs tab now shows where the month-to-date figure comes from: a bar with the four parts and
+a legend, under a heading that says what the split is. The forecast card carries the same `*` as the
+history, the history says how many months it shows, and the money columns are right-aligned.** UI
+only: query, plugin code, plugin API 1.4.2 and all figures are unchanged.
+
+### What changed
+
+- **Split heading and explanation.** *Split, month to date* became *Month to date by resource*, with
+  one muted line under it: compute, storage and licenses come from the invoice price columns, *Other*
+  is the rest that no price type covers (for example a single all-in price).
+- **Bar and legend.** A stacked bar under the heading shows the four parts in proportion, each with
+  its own colour and a legend line with the amount. The widths are the parts as the table shows them
+  and fill exactly 100 percent; when all four are 0.00 no bar is drawn.
+- **Forecast marker.** The forecast card now reads *Forecast for month end\**, so the footnote
+  (* Current month, projected to month end) explains it in the same way as the `*` in the history.
+- **History heading.** *History* became *History, last 4 months*, the number of months the table shows.
+- **Right-aligned amounts.** The money columns of both tables are right-aligned with tabular digits,
+  so the figures line up; the currency and month columns stay left.
+- **New message keys:** `splitHint`, `legendCompute`, `legendStorage`, `legendLicenses`,
+  `legendOther`; `splitHeading`, `history` and `forecast` changed their text. English and German.
+
+### Verified
+
+- Unit tests (Spock): 105 tests green, including the bar filling exactly 100 percent and staying
+  absent when all four parts are zero.
+
 ## 1.3.1
 
 **The Costs tab header no longer uses Morpheus' own stat classes, so a long plan name can no longer
