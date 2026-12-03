@@ -33,6 +33,13 @@ only: query, plugin code, plugin API 1.4.2 and all figures are unchanged.
 
 - Unit tests (Spock): 105 tests green, including the bar filling exactly 100 percent and staying
   absent when all four parts are zero.
+- Lab (Morpheus 9.1.0.3, Chrome): Costs tab of `s4q-hana-01` (SAP HANA 256 GB): KPI cards, the new
+  heading with its hint, bar and legend, the split table and the history with the `*` on the current
+  month, all in one view.
+
+Built by the release workflow from the source at tag `instance-showback-v1.3.2`.
+
+sha256 `005c5c461223d1e538dc4be2802433e8c905bc13f23c1d02c368786afee5f1dd`
 
 ## 1.3.1
 
