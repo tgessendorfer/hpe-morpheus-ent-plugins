@@ -16,14 +16,21 @@ Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koo
   `40d3186b…`, copies in `.claude/releases/<tag>/`. Release bodies carry the digests.
   Showback Costs tab checked in Chrome at 1600 and 1000 px (screenshot in
   `.claude/screenshots/2026-12-03-instance-showback-1.3.1-costs-tab.png`).
-- **Open:** screenshot of the Socket Usage report page (the result page could not be opened by URL,
-  Operations > Reports > Results > Socket Usage row did not navigate). Owner decision pending on the
-  `Handover_Thomas` folder path for the screenshots. A new golden is captured by the demo-lab session (GO sent 2026-12-03);
-  the CURRENT `golden-9dec-20261202` still holds 1.3.0 and 1.2.1.
-- **Not verified:** Socket report page rendering in the UI (unit test covers the template and classes
-  only); dark mode in both plugins.
+- **Golden:** demo-lab captured `golden-plugin-kpi-20261203` (CURRENT, 2026-12-03, 9 min 22 s, 0 drift after):
+  Showback 1.3.1 and Socket 1.2.2 inside. Undo: `lab-golden revert` to `golden-9dec-20261202`.
+- **Defect (core UI, 9.1.0.3):** a report result has no reachable detail page. Clicking a row in
+  Operations > Reports > Results does nothing — for our Socket Usage row and for built-in results alike —
+  and no URL variant (`/operations/reports/results/<id>`, `?type=…`, `/reports/<id>`, …) opens it; all give
+  404 or fall back to the list. Consequence: the plugin's report template is never rendered in this build,
+  so the 1.2.2 CSS cannot be checked on screen. `GET /api/reports/download/<id>.csv` and `.json` work;
+  `.xlsx`, `.pdf`, `.html` answer 200 with 0 bytes. Candidate HPE bug report, owner decides.
+- **Open:** owner decision on the `Handover_Thomas` folder path for the screenshots. Screenshot of the results
+  list with the new row: `.claude/screenshots/2026-12-03-socket-report-results-list.png`.
+- **Not verified:** Socket report page rendering in the UI (the result detail page does not open in
+  9.1.0.3, see the defect above); dark mode in both plugins.
 - **How to roll back:** re-upload the previous jars (Instance Showback 1.3.0, Socket Usage Report 1.2.1)
   from their release tags, or revert the lab to the golden before this change.
 - **Locks:** `plugin-build` released at the end of this session.
-- **Next step:** open Operations > Reports > Results > Socket Usage on the lab, screenshot the page,
-  compare totals with Administration > License (about 23.6 sockets on this lab).
+- **Next step:** check on 9.1.0.3 whether a report result page opens at all (built-in types too). The newest
+  Socket Usage result (id 117, 2026-12-03 15:51) reads 26.400 sockets (15 hosts, 25 host sockets, 21 VMs
+  without host at 1.4); CSV and JSON download, PDF/HTML/XLSX come back empty.
