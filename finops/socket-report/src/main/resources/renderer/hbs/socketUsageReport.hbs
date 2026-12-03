@@ -1,11 +1,15 @@
 <div class="finops-socket-usage-report">
-<div class="intro-stats">
-  <h2>{{text.title}}</h2>
-  <div class="count-stats">
-    <div class="stats-container"><span class="big-stat">{{footer.sockets}}</span><span class="stat-label">{{text.stat.total}}</span></div>
-    <div class="stats-container"><span class="big-stat">{{footer.hostSockets}}</span><span class="stat-label">{{text.stat.hostSockets}} ({{footer.hosts}} {{text.stat.hosts}})</span></div>
-    <div class="stats-container"><span class="big-stat">{{footer.vmSockets}}</span><span class="stat-label">{{text.stat.vmSockets}} ({{footer.vmsWithoutHost}} {{text.stat.vmsWithoutHost}} / {{footer.vmsPerSocket}})</span></div>
-  </div>
+<style>
+  .finops-socket-usage-report .finops-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0 0 16px; }
+  .finops-socket-usage-report .finops-kpi { min-width: 0; padding: 10px 14px; border: 1px solid rgba(128, 128, 128, .35); border-radius: 6px; }
+  .finops-socket-usage-report .finops-kpi-value { display: block; font-size: 22px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+  .finops-socket-usage-report .finops-kpi-label { display: block; margin-top: 4px; font-size: 12px; line-height: 1.3; opacity: .75; }
+</style>
+<h2>{{text.title}}</h2>
+<div class="finops-kpis">
+  <div class="finops-kpi"><span class="finops-kpi-value">{{footer.sockets}}</span><span class="finops-kpi-label">{{text.stat.total}}</span></div>
+  <div class="finops-kpi"><span class="finops-kpi-value">{{footer.hostSockets}}</span><span class="finops-kpi-label">{{text.stat.hostSockets}} ({{footer.hosts}} {{text.stat.hosts}})</span></div>
+  <div class="finops-kpi"><span class="finops-kpi-value">{{footer.vmSockets}}</span><span class="finops-kpi-label">{{text.stat.vmSockets}} ({{footer.vmsWithoutHost}} {{text.stat.vmsWithoutHost}} / {{footer.vmsPerSocket}})</span></div>
 </div>
 <h3>{{text.section.perTenant}}</h3>
 <table class="table table-condensed">

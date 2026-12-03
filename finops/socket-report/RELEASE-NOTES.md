@@ -6,6 +6,31 @@ shaded `-all.jar` is attached.
 
 ---
 
+## 1.2.2
+
+**The report header no longer uses Morpheus' own stat classes, so its three totals look like the
+other FinOps pages and a Morpheus theme change cannot resize them.** UI only: report code, query,
+option codes, plugin API 1.4.2, minimum appliance 9.0.2 and all figures are unchanged.
+
+### What changed
+
+- **Own header markup (UI).** The header used the core classes `.intro-stats`, `.count-stats`,
+  `.stats-container`, `.big-stat` and `.stat-label`. It now brings scoped classes of its own
+  (`.finops-kpis`, `.finops-kpi`, `.finops-kpi-value`, `.finops-kpi-label`): three cards for total,
+  host and VM sockets, 22 px value, 12 px label, no fixed text colours. The label texts are the
+  same as before, and they wrap inside their card instead of stretching the row.
+- **Behaviour change for whitelabel stylesheets.** An Override CSS block that restyled
+  `.count-stats`, `.stats-container`, `.big-stat` or `.stat-label` no longer reaches this page.
+  Aim it at `.finops-socket-usage-report .finops-kpi*` instead. Same trade-off as MSP Tenant
+  Overview 1.2.2 and Instance Showback 1.3.1.
+- **Not changed:** the figures, the per-tenant and per-cloud tables, the socket rules, the report
+  options and the language handling.
+
+### Verified
+
+- Unit tests (Spock): 117 tests green, including a new guard that the template emits none of
+  `.intro-stats`, `.count-stats`, `.stats-container`, `.big-stat`.
+
 ## 1.2.1
 
 **Fix release: a hypervisor host whose socket count is 0 now counts the default sockets, as the

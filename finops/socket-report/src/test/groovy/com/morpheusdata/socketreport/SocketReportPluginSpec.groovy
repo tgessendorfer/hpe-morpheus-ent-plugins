@@ -51,6 +51,23 @@ class SocketReportPluginSpec extends Specification {
 		en.stringPropertyNames() == de.stringPropertyNames()
 	}
 
+	def "the report template uses its own KPI classes, not Morpheus' stat classes"() {
+		given: 'the shipped template'
+		String hbs = SocketReportPluginSpec.classLoader
+			.getResourceAsStream('renderer/hbs/socketUsageReport.hbs')
+			.withCloseable { it.getText('UTF-8') }
+
+		expect: 'own classes, so a Morpheus theme change cannot restyle the header'
+		hbs.contains('finops-kpis')
+		hbs.contains('finops-kpi-value')
+
+		and: 'none of the Morpheus stat classes'
+		!hbs.contains('big-stat')
+		!hbs.contains('count-stats')
+		!hbs.contains('stats-container')
+		!hbs.contains('intro-stats')
+	}
+
 	private static Properties bundle(String path) {
 		Properties p = new Properties()
 		InputStream is = SocketReportPluginSpec.classLoader.getResourceAsStream(path)
