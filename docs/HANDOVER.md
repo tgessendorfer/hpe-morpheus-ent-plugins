@@ -21,8 +21,10 @@ Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koo
   owner's go). It holds Showback **1.3.2** and Socket 1.2.2; `golden-plugin-kpi-20261203` stays on disk
   as the rollback point with Showback 1.3.1. demo-lab also bumped `plugins/releases.lock` to 1.3.2
   (commit `132c3db`) and its handover is `d4c931e`.
-  `lab-golden prune --dry-run` reports 114 snapshots it would delete; pruning needs the owner's go and
-  is recorded as open in demo-lab's handover.
+  `lab-golden prune --dry-run` reported 114 snapshots to delete; **the owner ordered the prune**
+  ("Delet them") on 2026-12-03 and demo-lab runs it (keeps the newest 3 per guest, the CURRENT and the
+  undated pre_upgrade / pre-labreset snapshots on VM 9000). demo-lab holds `lab-write` for it and
+  reports the result; no golden operation on this repo's side until it confirms.
 - **Rollback:** re-upload `morpheus-instance-showback-plugin-1.3.1-all.jar` from its release tag, or revert
   to `golden-plugin-kpi-20261203` (holds 1.3.1).
 - **Locks:** `plugin-build`, `lab-write`, `morph-ent-chrome` and `git-hpe-morpheus-ent-plugins` released at
