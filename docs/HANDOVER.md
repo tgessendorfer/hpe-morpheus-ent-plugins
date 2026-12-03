@@ -3,6 +3,28 @@
 Entry point for the next session. Newest block on top; older blocks stay below as history.
 Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koordination.md`
 
+## Session 2026-12-03 (later): instance-showback 1.3.2 released
+
+- **Live state:** morph-ent 9.1.0.3, all 11 of our plugins `loaded`; Instance Showback 42 at **1.3.2**,
+  Socket Usage Report 45 at 1.2.2, the other nine unchanged. Integrations 2-8 and 25 `ok`, all clouds `ok`.
+- **Finished:** Costs tab of instance-showback improved (owner asked for it, all five points):
+  heading *Month to date by resource* with a one-line explanation, stacked bar with legend for the four
+  parts (widths fill exactly 100 %, rounding on the largest part), `*` on the forecast card matching the
+  history, *History, last 4 months*, right-aligned money columns with tabular digits. 105 Spock tests
+  green. Tag `instance-showback-v1.3.2` on `3fe4ede` (source commit `87fe5e4`), release run green.
+- **Jar:** sha256 `005c5c461223d1e538dc4be2802433e8c905bc13f23c1d02c368786afee5f1dd`, CI jar in
+  `.claude/releases/instance-showback-v1.3.2/`, uploaded and `loaded`; release body carries the digest.
+  Screenshot: `Handover_Thomas/screenshots/2026-12-03-instance-showback-1.3.2-costs-tab.png`
+  (also in `.claude/screenshots/`).
+- **Golden:** the current golden `golden-plugin-kpi-20261203` still holds Showback 1.3.1 and Socket 1.2.2.
+  **demo-lab must capture a new golden** to include 1.3.2; the demo-lab session was not running, so this
+  session could not message it — the next session that finds it open should pass this on (owner go still
+  required for the capture itself).
+- **Rollback:** re-upload `morpheus-instance-showback-plugin-1.3.1-all.jar` from its release tag, or revert
+  to the golden above (which holds 1.3.1).
+- **Locks:** `plugin-build`, `lab-write`, `morph-ent-chrome` and `git-hpe-morpheus-ent-plugins` released at
+  the end of this session.
+
 ## Session closed 2026-12-03: instance-showback 1.3.1 and socket-report 1.2.2 released
 
 - **Live state:** morph-ent 9.1.0.3, all 11 of our plugins `loaded`; Instance Showback 42 at 1.3.1,
