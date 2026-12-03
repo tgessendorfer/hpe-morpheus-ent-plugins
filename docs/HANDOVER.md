@@ -16,12 +16,15 @@ Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koo
   `.claude/releases/instance-showback-v1.3.2/`, uploaded and `loaded`; release body carries the digest.
   Screenshot: `Handover_Thomas/screenshots/2026-12-03-instance-showback-1.3.2-costs-tab.png`
   (also in `.claude/screenshots/`).
-- **Golden:** the current golden `golden-plugin-kpi-20261203` still holds Showback 1.3.1 and Socket 1.2.2.
-  **demo-lab must capture a new golden** to include 1.3.2; the demo-lab session was not running, so this
-  session could not message it — the next session that finds it open should pass this on (owner go still
-  required for the capture itself).
+- **Golden:** `golden-plugin-showback132-20261203` is CURRENT since 2026-12-03 (title "9.1.0-3 with
+  Instance Showback 1.3.2", 9 min 56 s, all steps `ok`, 0 drift after; demo-lab captured it with the
+  owner's go). It holds Showback **1.3.2** and Socket 1.2.2; `golden-plugin-kpi-20261203` stays on disk
+  as the rollback point with Showback 1.3.1. demo-lab also bumped `plugins/releases.lock` to 1.3.2
+  (commit `132c3db`) and its handover is `d4c931e`.
+  `lab-golden prune --dry-run` reports 114 snapshots it would delete; pruning needs the owner's go and
+  is recorded as open in demo-lab's handover.
 - **Rollback:** re-upload `morpheus-instance-showback-plugin-1.3.1-all.jar` from its release tag, or revert
-  to the golden above (which holds 1.3.1).
+  to `golden-plugin-kpi-20261203` (holds 1.3.1).
 - **Locks:** `plugin-build`, `lab-write`, `morph-ent-chrome` and `git-hpe-morpheus-ent-plugins` released at
   the end of this session.
 
