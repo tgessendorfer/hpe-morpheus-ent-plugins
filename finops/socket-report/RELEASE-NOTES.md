@@ -31,6 +31,10 @@ option codes, plugin API 1.4.2, minimum appliance 9.0.2 and all figures are unch
 - Unit tests (Spock): 117 tests green, including a new guard that the template emits none of
   `.intro-stats`, `.count-stats`, `.stats-container`, `.big-stat`.
 
+Built by the release workflow from the source at tag `socket-report-v1.2.2`.
+
+sha256 `40d3186b7d12e032e658dfc621489a62a3d71d0d0a15234027644f7ac4e769a1`
+
 ## 1.2.1
 
 **Fix release: a hypervisor host whose socket count is 0 now counts the default sockets, as the

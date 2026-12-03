@@ -35,6 +35,10 @@ all figures are unchanged.
 - Lab (Morpheus 9.1.0.3, Chrome): Costs tab of an instance with a long plan name and of one with a
   short plan, at normal and narrow window width.
 
+Built by the release workflow from the source at tag `instance-showback-v1.3.1`.
+
+sha256 `a9fae31b4e8a8cefefb68cd64c1ecd4758ece422120c91a80a52ae95d213452e`
+
 ## 1.3.0
 
 **The month-to-date split gets a fourth part, *Other*, the rest of month to date, so the split
