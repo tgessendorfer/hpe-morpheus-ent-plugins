@@ -1,15 +1,20 @@
 <div class="finops-showback">
+<style>
+  .finops-showback .finops-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 12px; }
+  .finops-showback .finops-kpi { min-width: 0; padding: 10px 14px; border: 1px solid rgba(128, 128, 128, .35); border-radius: 6px; }
+  .finops-showback .finops-kpi-value { display: block; font-size: 22px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+  .finops-showback .finops-kpi-label { display: block; margin-top: 4px; font-size: 12px; line-height: 1.3; opacity: .75; }
+  .finops-showback .finops-plan { margin: 0 0 16px; font-size: 13px; line-height: 1.4; opacity: .85; }
+</style>
 {{#if hasData}}
   {{#if hasCurrent}}
   {{#each current}}
-  <div class="intro-stats">
-    <div class="count-stats">
-      <div class="stats-container"><span class="big-stat">{{runningText}} {{currency}}</span><span class="stat-label">{{../t.monthToDate}} ({{../t.day}} {{../day}}/{{../days}})</span></div>
-      <div class="stats-container"><span class="big-stat">{{forecastText}} {{currency}}</span><span class="stat-label">{{../t.forecast}}</span></div>
-      {{#if @first}}<div class="stats-container"><span class="big-stat">{{../plan}}</span><span class="stat-label">{{../t.plan}}</span></div>{{/if}}
-    </div>
+  <div class="finops-kpis">
+    <div class="finops-kpi"><span class="finops-kpi-value">{{runningText}} {{currency}}</span><span class="finops-kpi-label">{{../t.monthToDate}} ({{../t.day}} {{../day}}/{{../days}})</span></div>
+    <div class="finops-kpi"><span class="finops-kpi-value">{{forecastText}} {{currency}}</span><span class="finops-kpi-label">{{../t.forecast}}</span></div>
   </div>
   {{/each}}
+  <p class="finops-plan">{{t.plan}}: {{plan}}</p>
   <h3>{{t.splitHeading}}</h3>
   <table class="table table-condensed">
     <thead><tr><th>{{t.currency}}</th><th>{{t.compute}}</th><th>{{t.storage}}</th><th>{{t.licenses}}</th><th>{{t.other}}</th></tr></thead>

@@ -51,6 +51,23 @@ class InstanceShowbackPluginSpec extends Specification {
 		en.stringPropertyNames() == de.stringPropertyNames()
 	}
 
+	def "the tab template uses its own KPI classes, not Morpheus' stat classes"() {
+		given: 'the shipped template'
+		String hbs = InstanceShowbackPluginSpec.classLoader
+			.getResourceAsStream('renderer/hbs/instanceShowback.hbs')
+			.withCloseable { it.getText('UTF-8') }
+
+		expect: 'own classes, so a Morpheus theme change cannot restyle the header'
+		hbs.contains('finops-kpis')
+		hbs.contains('finops-kpi-value')
+
+		and: 'none of the Morpheus stat classes that rendered the plan name in huge type'
+		!hbs.contains('big-stat')
+		!hbs.contains('count-stats')
+		!hbs.contains('stats-container')
+		!hbs.contains('intro-stats')
+	}
+
 	private static Properties bundle(String path) {
 		Properties p = new Properties()
 		InputStream is = InstanceShowbackPluginSpec.classLoader.getResourceAsStream(path)

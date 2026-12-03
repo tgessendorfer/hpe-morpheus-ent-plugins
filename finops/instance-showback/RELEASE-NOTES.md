@@ -6,6 +6,35 @@ shaded `-all.jar` is attached.
 
 ---
 
+## 1.3.1
+
+**The Costs tab header no longer uses Morpheus' own stat classes, so a long plan name can no longer
+shrink the money figures. Month to date and month-end forecast are two small cards, the plan stands
+on its own muted line.** UI only: query, plugin code, plugin API 1.4.2, minimum appliance 9.0.2 and
+all figures are unchanged.
+
+### What changed
+
+- **Own header markup (UI).** The header used the core classes `.intro-stats`, `.count-stats`,
+  `.stats-container`, `.big-stat` and `.stat-label`. `.big-stat` is sized for dashboard tiles, so
+  a long plan name ("SAP HANA 256 GB (32 vCPU / 256 GB)") was rendered in the same huge type as
+  the amounts and squeezed the split heading into the label row. The tab now renders scoped
+  classes of its own (`.finops-kpis`, `.finops-kpi`, `.finops-kpi-value`, `.finops-kpi-label`):
+  two cards for the money, 22 px value, 12 px label, no fixed text colours, and the plan as a
+  small muted line under the cards.
+- **Behaviour change for whitelabel stylesheets.** An Override CSS block that restyled
+  `.count-stats`, `.stats-container` or `.big-stat` no longer reaches this tab. Aim it at
+  `.finops-showback .finops-kpi*` instead. Same trade-off as MSP Tenant Overview 1.2.2.
+- **Not changed:** the figures, the split table, the four-month history, the per-currency rows and
+  the language handling.
+
+### Verified
+
+- Unit tests (Spock): 103 tests green, including a new guard that the template emits none of
+  `.intro-stats`, `.count-stats`, `.stats-container`, `.big-stat`.
+- Lab (Morpheus 9.1.0.3, Chrome): Costs tab of an instance with a long plan name and of one with a
+  short plan, at normal and narrow window width.
+
 ## 1.3.0
 
 **The month-to-date split gets a fourth part, *Other*, the rest of month to date, so the split
