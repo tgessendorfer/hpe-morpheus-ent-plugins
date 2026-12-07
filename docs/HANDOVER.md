@@ -3,6 +3,20 @@
 Entry point for the next session. Newest block on top; older blocks stay below as history.
 Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koordination.md`
 
+## Session 2026-12-07: multi-node Proxmox evaluation (read-only, nothing changed)
+
+- **Question:** can a 2-node PVE cluster with a QDevice be added as a Proxmox cloud and tested?
+- **Findings (code read):** the plugin syncs every node but was only ever tested on a single node; it has
+  no quorum, PVE-HA or replication logic; login is password plus root SSH (no read-only mode); the
+  HA-managed stop/delete path is unverified (README "not measured"). **Gap:** `stopWorkload`,
+  `stopServer` and `removeWorkload` do not check `server.discovered`, so a stop/delete offered on a
+  discovered guest would act on the real VM (`ProxmoxVeProvisionProvider.groovy:1049-1075`, `:1180-1200`).
+- **Owner decision 2026-12-07:** nothing now. Later, when the lab is idle, build the same layout nested
+  on lab hardware (2 PVE nodes + QDevice as VMs) and test multi-node, node loss, HA-managed VMs and
+  replicated ZFS there. The owner's home cluster is not connected.
+- **Lab constraint:** no writes on the appliance until after the partner workshop on 2026-12-10; a new
+  cloud is drift against the current golden and needs an idempotent seed/teardown script.
+
 ## Session 2026-12-03 (later): instance-showback 1.3.2 released
 
 - **Live state:** morph-ent 9.1.0.3, all 11 of our plugins `loaded`; Instance Showback 42 at **1.3.2**,
