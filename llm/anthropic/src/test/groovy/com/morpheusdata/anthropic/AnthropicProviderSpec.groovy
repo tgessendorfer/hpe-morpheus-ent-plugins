@@ -708,6 +708,35 @@ class AnthropicProviderSpec extends Specification {
 		clientOpts[AnthropicApiService.NETWORK_PROXY_KEY].is(proxy)
 	}
 
+	def "chat requests share one pooled client per integration, url and proxy"() {
+		given:
+		NetworkProxy proxy = new NetworkProxy(id: 7L, name: 'egress-emea', proxyHost: 'proxy.example.com', proxyPort: 3128)
+		AnthropicProvider withContext = providerWithProxyLookup([7L: proxy])
+		AccountIntegration direct = configured([:])
+		direct.id = 42L
+		AccountIntegration proxied = configured([useNetworkProxy: 'on', networkProxy: '7'])
+		proxied.id = 42L
+
+		when:
+		String first = withContext.buildChatClientOpts(direct, [:]).get(AnthropicApiService.CLIENT_SCOPE_KEY)
+		String again = withContext.buildChatClientOpts(direct, [:]).get(AnthropicApiService.CLIENT_SCOPE_KEY)
+		String viaProxy = withContext.buildChatClientOpts(proxied, [:]).get(AnthropicApiService.CLIENT_SCOPE_KEY)
+
+		then: 'the same integration gets the same key, so the pooled client and its connections are reused'
+		first == again
+		first.startsWith('chat:42:')
+
+		and: 'a proxy is fixed into the client when it is built, so a different proxy needs another client'
+		viaProxy != first
+		viaProxy.endsWith('7@proxy.example.com:3128')
+
+		and: 'a key the caller passes wins'
+		withContext.buildChatClientOpts(direct, [clientScopeKey: 'chat-1']).get(AnthropicApiService.CLIENT_SCOPE_KEY) == 'chat-1'
+
+		and: 'validation, refresh and model lists stay on short-lived clients with their own timeouts'
+		!withContext.buildClientOpts(direct, [:]).containsKey(AnthropicApiService.CLIENT_SCOPE_KEY)
+	}
+
 	def "a proxy that has been deleted falls back to a direct connection"() {
 		given: 'the id still on the integration, but nothing behind it'
 		AnthropicProvider withContext = providerWithProxyLookup([:])

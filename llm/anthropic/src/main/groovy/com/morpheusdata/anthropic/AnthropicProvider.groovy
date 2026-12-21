@@ -525,7 +525,7 @@ class AnthropicProvider implements LlmProvider {
 		String scope = questionScope(accountIntegration, request)
 
 		String lastFailure = null
-		Map requestOpts = buildClientOpts(accountIntegration, opts)
+		Map requestOpts = buildChatClientOpts(accountIntegration, opts)
 		for (int attempt = 1; attempt <= MAX_CHAT_ATTEMPTS; attempt++) {
 			if (attempt > 1) {
 				log.warn("Anthropic API retry ${attempt - 1}/${MAX_CHAT_ATTEMPTS - 1} after ${lastFailure}")
@@ -585,7 +585,7 @@ class AnthropicProvider implements LlmProvider {
 			Map requestBody = buildMessagesRequestBody(request, accountIntegration, true)
 			String scope = questionScope(accountIntegration, request)
 
-			Map streamOpts = buildClientOpts(accountIntegration, opts)
+			Map streamOpts = buildChatClientOpts(accountIntegration, opts)
 			Map result = runToCompletion(requestBody) { Map body ->
 				apiService.streamMessage(baseUrl, apiKey, body, apiVersion, resolveBetas(accountIntegration), { String chunk ->
 					handler?.onPartialResponse(chunk)
@@ -2474,6 +2474,27 @@ class AnthropicProvider implements LlmProvider {
 		NetworkProxy proxy = resolveNetworkProxy(accountIntegration)
 		if (proxy) {
 			clientOpts.put(AnthropicApiService.NETWORK_PROXY_KEY, proxy)
+		}
+		return clientOpts
+	}
+
+	/**
+	 * Client options for a chat request: {@link #buildClientOpts} plus a client scope key, so
+	 * every round of a tool loop and every later question on this integration reuses one pooled
+	 * HTTP client and its open connections instead of a new TCP and TLS handshake per request.
+	 *
+	 * Morpheus passes no scope key of its own. The key carries everything the pooled client
+	 * fixes when it is first built: the base URL and the proxy. A changed URL or proxy therefore
+	 * gets a new client; the old one is closed once it has been idle for the session TTL. Only
+	 * chat requests share it: they all use the same timeouts, which the client also fixes.
+	 */
+	protected Map buildChatClientOpts(AccountIntegration accountIntegration, Map opts = [:]) {
+		Map clientOpts = buildClientOpts(accountIntegration, opts)
+		if (!clientOpts.get(AnthropicApiService.CLIENT_SCOPE_KEY)) {
+			NetworkProxy proxy = clientOpts.get(AnthropicApiService.NETWORK_PROXY_KEY) as NetworkProxy
+			String proxyPart = proxy ? "${proxy.id ?: ''}@${proxy.proxyHost ?: ''}:${proxy.proxyPort ?: ''}" : 'direct'
+			clientOpts.put(AnthropicApiService.CLIENT_SCOPE_KEY,
+				"chat:${accountIntegration?.id ?: 'new'}:${resolveBaseUrl(accountIntegration)}:${proxyPart}".toString())
 		}
 		return clientOpts
 	}

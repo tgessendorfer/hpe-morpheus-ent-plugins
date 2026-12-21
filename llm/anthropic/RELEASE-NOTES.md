@@ -6,6 +6,21 @@ shaded `-all.jar` is attached. Notes for 1.4.1 and earlier exist only there.
 
 ---
 
+## 1.6.7 (draft, not released)
+
+**Chat requests reuse their HTTP connections.** Built against plugin API 1.4.2. No new setting;
+plugin code unchanged.
+
+- Every chat request, and every round of a tool loop, used to open a new TCP and TLS connection:
+  the pooled client was only used when the caller passed a client scope key, and Morpheus never
+  does. Chat requests now use one pooled client per integration, base URL and network proxy, so
+  later rounds and later questions skip the handshake.
+- The proxy and the timeouts are fixed into a pooled client when it is built. A changed base URL
+  or proxy therefore gets a new client; an idle one is closed after an hour, as before.
+  Validation, refresh and the model list keep short-lived clients with their own timeouts.
+- Not measured on an appliance yet: the saving per round (one handshake, typically tens to a few
+  hundred milliseconds, more through a proxy).
+
 ## 1.6.6
 
 **Fix release from a code review: the chat retry works, keys in stored credentials are found on

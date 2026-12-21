@@ -526,7 +526,7 @@ class OpenAiProvider implements LlmProvider {
 		String apiKey = resolveApiKey(accountIntegration)
 		String baseUrl = resolveBaseUrl(accountIntegration)
 		Map requestBody = buildChatRequestBody(request, accountIntegration, false)
-		Map requestOpts = buildClientOpts(accountIntegration, opts)
+		Map requestOpts = buildChatClientOpts(accountIntegration, opts)
 
 		Closure<Map> call = { apiService.createChatCompletion(baseUrl, apiKey, requestBody, requestOpts) }
 		Map result = callWithRetries(call)
@@ -721,7 +721,7 @@ class OpenAiProvider implements LlmProvider {
 			String apiKey = resolveApiKey(accountIntegration)
 			String baseUrl = resolveBaseUrl(accountIntegration)
 			requestBody = buildChatRequestBody(request, accountIntegration, true)
-			Map clientOpts = buildClientOpts(accountIntegration, opts)
+			Map clientOpts = buildChatClientOpts(accountIntegration, opts)
 
 			// Once text has reached the chat, another try would repeat it.
 			Closure<Map> call = {
@@ -2012,6 +2012,27 @@ class OpenAiProvider implements LlmProvider {
 		NetworkProxy proxy = resolveNetworkProxy(accountIntegration)
 		if (proxy) {
 			clientOpts.put(OpenAiApiService.NETWORK_PROXY_KEY, proxy)
+		}
+		return clientOpts
+	}
+
+	/**
+	 * Client options for a chat request: {@link #buildClientOpts} plus a client scope key, so
+	 * every round of a tool loop and every later question on this integration reuses one pooled
+	 * HTTP client and its open connections instead of a new TCP and TLS handshake per request.
+	 *
+	 * Morpheus passes no scope key of its own. The key carries everything the pooled client
+	 * fixes when it is first built: the base URL and the proxy. A changed URL or proxy therefore
+	 * gets a new client; the old one is closed once it has been idle for the session TTL. Only
+	 * chat requests share it: they all use the same timeouts, which the client also fixes.
+	 */
+	protected Map buildChatClientOpts(AccountIntegration accountIntegration, Map opts = [:]) {
+		Map clientOpts = buildClientOpts(accountIntegration, opts)
+		if (!clientOpts.get(OpenAiApiService.CLIENT_SCOPE_KEY)) {
+			NetworkProxy proxy = clientOpts.get(OpenAiApiService.NETWORK_PROXY_KEY) as NetworkProxy
+			String proxyPart = proxy ? "${proxy.id ?: ''}@${proxy.proxyHost ?: ''}:${proxy.proxyPort ?: ''}" : 'direct'
+			clientOpts.put(OpenAiApiService.CLIENT_SCOPE_KEY,
+				"chat:${accountIntegration?.id ?: 'new'}:${resolveBaseUrl(accountIntegration)}:${proxyPart}".toString())
 		}
 		return clientOpts
 	}
