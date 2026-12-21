@@ -3,6 +3,35 @@
 Entry point for the next session. Newest block on top; older blocks stay below as history.
 Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koordination.md`
 
+## Session 2026-12-21: AI capabilities check, LLM plugin speed, docs library (nothing on the lab changed)
+
+- **Lab (read only):** morph-ent runs **9.1.2.1**; all 11 own plugins `loaded`, LLM integrations 2-8 `ok`.
+  AI Services now hold **2 agents**: *Morpheus Assistant* (default, claude-haiku-5-5, Nordwind AI Service)
+  and *Docs Assistant* (claude-sonnet-5, read-only tools); MCP servers: built-in, `context7`, `hpe-kb`
+  (rocky9, 0.1.2, 4 tools). Baseline: the default agent asked for the plugin API of 9.1.2 gave up after
+  ~10 s ("couldn't find the answer"), because hpe-kb 0.1.2 only knows its configured release list.
+- **SDK:** plugin API 1.5.0/1.5.1 change nothing on the LLM surface (javap/source diff of `LlmProvider`,
+  `LlmChat*`, `LlmModel`, streaming handler: identical to 1.4.1). Only HTTP change: 1.5.1 drops the
+  SNI-stripping `prepareSocket`. Recommendation: **no API bump** for the LLM plugins. 9.1.2 release notes
+  and AI docs show no AI/MCP change and none of our `docs/hpe/` reports as fixed; dev-9.2 adds dynamic tool
+  loading, an "AI Agentic Tools" role permission and `X-Mcp-Read-Only-Tools`.
+  Note: `docs/hpe/hpe-bug-report-mcp-private-destinations.md:20` quotes a 9.1.0 release-note line that the
+  archived 9.1.0 notes do not contain; check before sending.
+- **Speed fix on branch `perf-chat-connection-reuse` (commit `8d28841`, not pushed, not released):** chat
+  requests never reused HTTP connections (scope key never set, Morpheus passes none). Now one pooled client
+  per integration, base URL and proxy, chat calls only (a pooled `HttpApiClient` bakes proxy and timeouts
+  in at first use, so validation/refresh/model lists stay unpooled). Tests green locally: Anthropic 211,
+  OpenRouter 179, OpenAI 254. Release notes drafted as 1.6.7 / 0.2.6 / 0.2.1 (versions not bumped).
+  **Next:** owner runs `/code-review ultra` on the branch, then decides on a release; measure turn times
+  on morph-ent before/after (log of TLS handshakes or chat timing).
+- **Other speed levers found (not changed):** retry waits up to 30 s on 429/503 (OpenRouter/OpenAI
+  `RETRY_WAITS_MS`), Anthropic cache breakpoint only on system+tools (not history), web fetch 3 x 25k tokens
+  when web search is on, no OpenRouter `provider.sort`, reasoning effort defaults. Streaming exists in the
+  plugins but Morpheus calls `generateResponse` only.
+- **Docs library:** built in the `hpe-kb-mcp` project (branch `local-docs-library`, not pushed); handover
+  there: `hpe-kb-mcp/.claude/HANDOVER.md`.
+- **Locks:** `plugin-build` released; `git-hpe-morpheus-ent-plugins` released at the end of the session.
+
 ## Session 2026-12-07: multi-node Proxmox evaluation (read-only, nothing changed)
 
 - **Question:** can a 2-node PVE cluster with a QDevice be added as a Proxmox cloud and tested?
