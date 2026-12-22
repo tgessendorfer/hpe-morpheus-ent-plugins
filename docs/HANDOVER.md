@@ -1,7 +1,20 @@
-# Handover – hpe-morpheus-ent-plugins (status as of 2026-12-03)
+# Handover – hpe-morpheus-ent-plugins (status as of 2026-12-22)
 
 Entry point for the next session. Newest block on top; older blocks stay below as history.
 Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koordination.md`
+
+## Session 2026-12-22: docs library grown, chat token footer on, new golden, lab shut down
+
+- **No plugin code changed, no release.** Branch `perf-chat-connection-reuse` is still waiting for the review and
+  the owner's release decision.
+- **Lab:** integration 2 shows the token footer ("Append token usage to answers", owner OK). Agents 2 and 10 got new
+  descriptions (links in code blocks). MCP server `hpe-kb` offers 8 tools and serves the local docs library
+  (50 sources: HPE manuals, HPESC docs, vendor docs, field notes; price and sales folders left out on purpose).
+- **Chat suggestions** ("Suggested" questions in the chat) are hard-coded in Morpheus 9.1.2 core and cannot be changed.
+- **Golden:** `golden-9121-clean-20261222` is CURRENT (owner order, no other lab session active). Checked after it:
+  34 plugins `loaded`, integrations 2-8 and 25 `ok`, all 12 clouds `ok`, chat answer from the library with token footer.
+- **Lab shut down** by owner order after the check.
+- Details (hosts, paths, scripts): the local handover of the `hpe-kb-mcp` project.
 
 ## Session 2026-12-21: AI capabilities check, LLM plugin speed, docs library (nothing on the lab changed)
 
