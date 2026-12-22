@@ -17,7 +17,10 @@ WARN  c.m.m.McpToolCatalogService - Blocked MCP connection to unsafe destination
 Caused by: com.morpheus.util.SsrfBlockedException
 ```
 
-The only text about it in the 9.1.0 release notes is the line "Hardened MCP destination validation".
+The published "HPE Morpheus Enterprise Software v9.1.0 Release Notes" (sd00008803en_us) do not mention
+the change. The only text about it is one line in the 9.1.0 release notes of the development
+documentation and of the 9.1.0 release candidate: "Hardened MCP destination validation and category
+gating, …". Neither names the setting that allows private destinations again.
 
 ## Environment
 
