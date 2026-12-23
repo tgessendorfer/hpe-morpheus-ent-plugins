@@ -1,7 +1,19 @@
-# Handover – hpe-morpheus-ent-plugins (status as of 2026-12-22)
+# Handover – hpe-morpheus-ent-plugins (status as of 2026-12-23)
 
 Entry point for the next session. Newest block on top; older blocks stay below as history.
 Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koordination.md`
+
+## Session 2026-12-23: connection reuse measured on the appliance, no release
+
+- **Measured on morph-ent 9.1.2.1 with the released Anthropic 1.6.6** (integration 2, default agent): two chat
+  questions, six model rounds each, twelve requests in all. Sampling the appliance's sockets every 0.2 s showed
+  **one** TCP connection to the Anthropic API, open for both questions; no second connection, no `TIME-WAIT`.
+  The released plugins already reuse their connection on this appliance, so the premise of branch
+  `perf-chat-connection-reuse` (a new TCP and TLS handshake per request) does not hold here.
+- **Owner decision: no release.** The RC jars were not uploaded; no tag, no push. The branch stays on GitHub
+  unmerged (`8d28841`); its drafted notes (1.6.7 / 0.2.6 / 0.2.1) are not valid as written. OpenRouter and
+  OpenAI-compatible were not measured (no lab agent on those integrations).
+- **Golden prune** (owner OK): `lab-golden prune --keep 3 --yes` on the demo lab; details in the demo-lab handover.
 
 ## Session 2026-12-22: docs library grown, chat token footer on, new golden, lab shut down
 
@@ -30,7 +42,7 @@ Rules: `/Volumes/hpe/Claude/Claude_Code/HPE-MacBookPro/.claude/notes/session-koo
   loading, an "AI Agentic Tools" role permission and `X-Mcp-Read-Only-Tools`.
   Note: `docs/hpe/hpe-bug-report-mcp-private-destinations.md:20` quotes a 9.1.0 release-note line that the
   archived 9.1.0 notes do not contain; check before sending.
-- **Speed fix on branch `perf-chat-connection-reuse` (commit `8d28841`, not pushed, not released):** chat
+- **Speed fix on branch `perf-chat-connection-reuse` (commit `8d28841`, pushed as a branch, not released; measured 2026-12-23: no gain, see above):** chat
   requests never reused HTTP connections (scope key never set, Morpheus passes none). Now one pooled client
   per integration, base URL and proxy, chat calls only (a pooled `HttpApiClient` bakes proxy and timeouts
   in at first use, so validation/refresh/model lists stay unpooled). Tests green locally: Anthropic 211,
